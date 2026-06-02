@@ -1,0 +1,1 @@
+"""Farmacos GraphRAG application."""
