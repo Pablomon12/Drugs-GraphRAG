@@ -88,11 +88,15 @@ def ingest(settings: Settings = Depends(get_settings)) -> dict:
 def ask(payload: AskRequest, settings: Settings = Depends(get_settings)) -> dict:
     store = get_store(settings)
     try:
-        openai_client = get_openai_client(settings)
+        service = GraphRAGService(
+            store=store,
+            api_key=settings.openai_api_key,
+            chat_model=settings.openai_chat_model,
+            embedding_model=settings.openai_embedding_model,
+        )
     except ValueError as exc:
         store.close()
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    service = GraphRAGService(store, openai_client)
     try:
         return service.ask(payload.question, top_k=payload.top_k or settings.rag_top_k)
     finally:

@@ -1,18 +1,18 @@
 # Farmacos GraphRAG
 
-GraphRAG sobre `farmacos_aprobados.csv` usando Neo4j, FastAPI y OpenAI. El objetivo es responder preguntas del dominio solo con evidencia recuperada del grafo cargado.
+GraphRAG sobre `farmacos_aprobados.csv` usando Neo4j, FastAPI, OpenAI y el paquete oficial `neo4j-graphrag`. El objetivo es responder preguntas del dominio solo con evidencia recuperada del grafo cargado.
 
 ## Por que esta arquitectura
 
 El CSV contiene fármacos, marcas, tipos, indicaciones, dianas, símbolos aprobados, clases de diana y mecanismos de acción. Muchos campos son multivalor, por lo que cargar cada fila como texto plano perdería relaciones importantes.
 
-Neo4j modela esas conexiones de forma explícita y permite devolver evidencia trazable por fila. OpenAI se usa para embeddings y redacción final, pero la respuesta se genera únicamente con el contexto recuperado desde Neo4j. Si no hay evidencia, la API debe abstenerse.
+Neo4j modela esas conexiones de forma explícita y permite devolver evidencia trazable por fila. OpenAI se usa para embeddings y redacción final, orquestado por `neo4j-graphrag` en la fase de pregunta. La respuesta se genera únicamente con el contexto recuperado desde Neo4j. Si no hay evidencia, la API debe abstenerse.
 
 ## Estructura
 
 - `app/csv_parser.py`: parsea y normaliza `farmacos_aprobados.csv`.
 - `app/neo4j_store.py`: crea constraints, índice vectorial e ingesta idempotente.
-- `app/graph_rag.py`: recupera evidencia y genera respuestas.
+- `app/graph_rag.py`: configura `VectorCypherRetriever` y `GraphRAG` oficiales para recuperar evidencia y generar respuestas.
 - `app/main.py`: API FastAPI.
 - `scripts/ingest.py`: ingesta por CLI.
 - `tests/`: pruebas de parsing y abstención.
