@@ -21,6 +21,11 @@ class Neo4jStore:
         with self.driver.session(database=self.database) as session:
             session.run("RETURN 1").consume()
 
+    def count_search_documents(self) -> int:
+        with self.driver.session(database=self.database) as session:
+            record = session.run("MATCH (n:SearchDocument) RETURN count(n) AS count").single()
+        return int(record["count"]) if record else 0
+
     def setup_schema(self) -> None:
         statements = [
             "CREATE CONSTRAINT drug_key IF NOT EXISTS FOR (n:Drug) REQUIRE n.key IS UNIQUE",
